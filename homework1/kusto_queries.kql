@@ -1,0 +1,157 @@
+/*
+══════════════════════════════════════════════════════════════════
+  Azure Monitor Lab – Kusto Query Library
+  Paste these queries into Log Analytics / Workbook / Alerts
+══════════════════════════════════════════════════════════════════
+*/
+
+// ─────────────────────────────────────────────────────────────
+// 1. CPU USAGE – Average per computer, 5-min buckets
+// ─────────────────────────────────────────────────────────────
+Perf
+| where ObjectName == "Processor" and CounterName == "% Processor Time"
+      and InstanceName == "_Total"
+| summarize
+    AvgCPU = avg(CounterValue),
+    MaxCPU = max(CounterValue),
+    P95CPU = percentile(CounterValue, 95)
+  by Computer, bin(TimeGenerated, 5m)
+| order by TimeGenerated desc
+| render timechart
+
+
+// ─────────────────────────────────────────────────────────────
+// 2. MEMORY – Available MB, 5-min buckets
+// ─────────────────────────────────────────────────────────────
+Perf
+| where ObjectName == "Memory" and CounterName == "Available MBytes"
+| summarize
+    AvgMemMB = avg(CounterValue),
+    MinMemMB = min(CounterValue)
+  by Computer, bin(TimeGenerated, 5m)
+| order by TimeGenerated desc
+| render timechart
+
+
+// ─────────────────────────────────────────────────────────────
+// 3. DISK FREE SPACE – GB per logical disk
+// ─────────────────────────────────────────────────────────────
+Perf
+| where ObjectName == "LogicalDisk" and CounterName == "Free Megabytes"
+| summarize AvgFreeGB = avg(CounterValue) / 1024 by Computer, InstanceName, bin(TimeGenerated, 15m)
+| where InstanceName != "_Total"
+| order by TimeGenerated desc
+| render timechart
+
+
+// ─────────────────────────────────────────────────────────────
+// 4. WINDOWS EVENTS – Error & Critical
+// ─────────────────────────────────────────────────────────────
+Event
+| where EventLevelName in ("Error", "Critical")
+| where EventLog in ("System", "Application")
+| project TimeGenerated, Computer, EventLog, EventLevelName,
+          EventID, Source, RenderedDescription
+| order by TimeGenerated desc
+
+
+// ─────────────────────────────────────────────────────────────
+// 5. SYSLOG – Linux errors
+// ─────────────────────────────────────────────────────────────
+Syslog
+| where SeverityLevel in ("err", "crit", "alert", "emerg")
+| project TimeGenerated, Computer, Facility, SeverityLevel,
+          ProcessName, SyslogMessage
+| order by TimeGenerated desc
+
+
+// ─────────────────────────────────────────────────────────────
+// 6. TOP 10 PROCESSES BY CPU (VMProcess / InsightsMetrics)
+// ─────────────────────────────────────────────────────────────
+VMProcess
+| where isnotempty(UserName)
+| summarize AvgCPU = avg(CpuUsageMs) by Computer, ExecutableName
+| top 10 by AvgCPU desc
+| render barchart
+
+
+// ─────────────────────────────────────────────────────────────
+// 7. VM HEARTBEAT – Last seen per VM
+// ─────────────────────────────────────────────────────────────
+Heartbeat
+| summarize LastSeen = max(TimeGenerated) by Computer, OSType, ComputerIP
+| extend MinutesAgo = datetime_diff("minute", now(), LastSeen)
+| order by MinutesAgo asc
+
+
+// ─────────────────────────────────────────────────────────────
+// 8. ALERT HISTORY – recent fired alerts
+// ─────────────────────────────────────────────────────────────
+AlertsManagementResources
+| where type == "microsoft.alertsmanagement/alerts"
+| extend
+    Severity  = tostring(properties.essentials.severity),
+    State     = tostring(properties.essentials.alertState),
+    Target    = tostring(properties.essentials.targetResourceName),
+    FiredAt   = todatetime(properties.essentials.startDateTime),
+    AlertRule = tostring(properties.essentials.alertRule)
+| project FiredAt, Severity, State, Target, AlertRule
+| order by FiredAt desc
+
+
+// ─────────────────────────────────────────────────────────────
+// 9. NETWORK – bytes sent/received from InsightsMetrics
+// ─────────────────────────────────────────────────────────────
+InsightsMetrics
+| where Namespace == "Network" and Name in ("WriteBytesPerSecond","ReadBytesPerSecond")
+| summarize AvgBytesPerSec = avg(Val) by Computer, Name, bin(TimeGenerated, 5m)
+| render timechart
+
+
+// ─────────────────────────────────────────────────────────────
+// 10. CPU ALERT THRESHOLD – used by Scheduled Query Alert
+// ─────────────────────────────────────────────────────────────
+Perf
+| where ObjectName == "Processor" and CounterName == "% Processor Time"
+      and InstanceName == "_Total"
+| summarize AvgCPU = avg(CounterValue) by Computer, bin(TimeGenerated, 5m)
+| where AvgCPU > 80
+
+
+// ─────────────────────────────────────────────────────────────
+// 11. MEMORY ALERT THRESHOLD
+// ─────────────────────────────────────────────────────────────
+Perf
+| where ObjectName == "Memory" and CounterName == "Available MBytes"
+| summarize AvgMemMB = avg(CounterValue) by Computer, bin(TimeGenerated, 5m)
+| where AvgMemMB < 500
+
+
+// ─────────────────────────────────────────────────────────────
+// 12. DISK ALERT THRESHOLD
+// ─────────────────────────────────────────────────────────────
+Perf
+| where ObjectName == "LogicalDisk" and CounterName == "Free Megabytes"
+      and InstanceName == "_Total"
+| summarize AvgFreeMB = avg(CounterValue) by Computer, bin(TimeGenerated, 15m)
+| where AvgFreeMB < 5120
+
+
+// ─────────────────────────────────────────────────────────────
+// 13. PERFORMANCE SUMMARY TABLE – latest snapshot
+// ─────────────────────────────────────────────────────────────
+let cpu = Perf
+    | where ObjectName == "Processor" and CounterName == "% Processor Time"
+          and InstanceName == "_Total"
+    | summarize CPU_Pct = avg(CounterValue) by Computer;
+let mem = Perf
+    | where ObjectName == "Memory" and CounterName == "Available MBytes"
+    | summarize MemAvail_MB = avg(CounterValue) by Computer;
+let dsk = Perf
+    | where ObjectName == "LogicalDisk" and CounterName == "Free Megabytes"
+          and InstanceName == "_Total"
+    | summarize DiskFree_GB = avg(CounterValue) / 1024 by Computer;
+cpu
+| join kind=leftouter mem on Computer
+| join kind=leftouter dsk on Computer
+| project Computer, CPU_Pct, MemAvail_MB, DiskFree_GB

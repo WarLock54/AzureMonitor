@@ -1,0 +1,204 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# VM Performance & Health Workbook\n\nThis workbook provides CPU, Memory, Disk, Network metrics and Windows Event Log data for the monitored virtual machines.\n\n---"
+      },
+      "name": "header"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "timeRange",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "type": 4,
+            "value": { "durationMs": 86400000 },
+            "typeSettings": {
+              "selectableValues": [
+                { "durationMs": 3600000,   "createdTime": "2023-01-01", "isInitialTime": false, "grain": 1, "useDashboardTimeRange": false },
+                { "durationMs": 86400000,  "createdTime": "2023-01-01", "isInitialTime": true,  "grain": 1, "useDashboardTimeRange": false },
+                { "durationMs": 604800000, "createdTime": "2023-01-01", "isInitialTime": false, "grain": 1, "useDashboardTimeRange": false }
+              ]
+            },
+            "label": "Time Range"
+          }
+        ]
+      },
+      "name": "parameters"
+    },
+
+    { "type": 1, "content": { "json": "## CPU Usage" }, "name": "cpu-header" },
+
+    {
+      "type": 10,
+      "content": {
+        "chartId": "cpu-metric-chart",
+        "version": "MetricsItem/2.0",
+        "size": 0,
+        "chartType": 2,
+        "resourceType": "microsoft.compute/virtualmachines",
+        "metricScope": 0,
+        "resourceIds": ["${win_vm_id}", "${linux_vm_id}"],
+        "timeContext": { "durationMs": 0, "endTime": null, "createdTime": "", "isInitialTime": false, "grain": 1, "useDashboardTimeRange": false },
+        "timeContextFromParameter": "TimeRange",
+        "metrics": [
+          { "namespace": "microsoft.compute/virtualmachines", "metric": "microsoft.compute/virtualmachines--Percentage CPU", "aggregation": 4, "splitBy": null, "columnName": "CPU %" }
+        ],
+        "title": "CPU Percentage - Both VMs (Metric Explorer)",
+        "gridSettings": { "rowLimit": 10000 }
+      },
+      "customWidth": "100",
+      "name": "cpu-metric"
+    },
+
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Perf\n| where ObjectName == 'Processor' and CounterName == '% Processor Time' and InstanceName == '_Total'\n| summarize AvgCPU=avg(CounterValue), MaxCPU=max(CounterValue) by Computer, bin(TimeGenerated, 5m)\n| render timechart",
+        "size": 0,
+        "title": "CPU % (Log Analytics - Kusto)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": ["${law_id}"],
+        "visualization": "timechart"
+      },
+      "customWidth": "100",
+      "name": "cpu-kql"
+    },
+
+    { "type": 1, "content": { "json": "## Memory" }, "name": "mem-header" },
+
+    {
+      "type": 10,
+      "content": {
+        "chartId": "mem-metric-chart",
+        "version": "MetricsItem/2.0",
+        "size": 0,
+        "chartType": 2,
+        "resourceType": "microsoft.compute/virtualmachines",
+        "metricScope": 0,
+        "resourceIds": ["${win_vm_id}", "${linux_vm_id}"],
+        "timeContextFromParameter": "TimeRange",
+        "metrics": [
+          { "namespace": "microsoft.compute/virtualmachines", "metric": "microsoft.compute/virtualmachines--Available Memory Bytes", "aggregation": 4, "columnName": "Available Memory (Bytes)" }
+        ],
+        "title": "Available Memory - Both VMs (Metric Explorer)"
+      },
+      "customWidth": "100",
+      "name": "mem-metric"
+    },
+
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Perf\n| where ObjectName == 'Memory' and CounterName == 'Available MBytes'\n| summarize AvgMemMB=avg(CounterValue) by Computer, bin(TimeGenerated, 5m)\n| render timechart",
+        "size": 0,
+        "title": "Available Memory MB (Log Analytics - Kusto)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": ["${law_id}"],
+        "visualization": "timechart"
+      },
+      "customWidth": "100",
+      "name": "mem-kql"
+    },
+
+    { "type": 1, "content": { "json": "## Disk Free Space" }, "name": "disk-header" },
+
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Perf\n| where ObjectName == 'LogicalDisk' and CounterName == 'Free Megabytes'\n| summarize AvgFreeGB=avg(CounterValue)/1024 by Computer, InstanceName, bin(TimeGenerated, 15m)\n| render timechart",
+        "size": 0,
+        "title": "Disk Free Space (GB) - Kusto",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": ["${law_id}"],
+        "visualization": "timechart"
+      },
+      "customWidth": "100",
+      "name": "disk-kql"
+    },
+
+    { "type": 1, "content": { "json": "## Network" }, "name": "net-header" },
+
+    {
+      "type": 10,
+      "content": {
+        "chartId": "net-metric-chart",
+        "version": "MetricsItem/2.0",
+        "size": 0,
+        "chartType": 2,
+        "resourceType": "microsoft.compute/virtualmachines",
+        "resourceIds": ["${win_vm_id}", "${linux_vm_id}"],
+        "timeContextFromParameter": "TimeRange",
+        "metrics": [
+          { "namespace": "microsoft.compute/virtualmachines", "metric": "microsoft.compute/virtualmachines--Network In Total",  "aggregation": 1, "columnName": "Net In" },
+          { "namespace": "microsoft.compute/virtualmachines", "metric": "microsoft.compute/virtualmachines--Network Out Total", "aggregation": 1, "columnName": "Net Out" }
+        ],
+        "title": "Network In / Out - Both VMs (Metric Explorer)"
+      },
+      "customWidth": "100",
+      "name": "net-metric"
+    },
+
+    { "type": 1, "content": { "json": "## Windows Event Errors (System & Application)" }, "name": "events-header" },
+
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Event\n| where EventLevelName in ('Error','Critical')\n| where EventLog in ('System','Application')\n| project TimeGenerated, Computer, EventLog, EventLevelName, EventID, RenderedDescription\n| order by TimeGenerated desc\n| limit 100",
+        "size": 0,
+        "title": "Error & Critical Events",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": ["${law_id}"],
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            { "columnMatch": "EventLevelName", "formatter": 18, "formatOptions": { "thresholdsOptions": "icons", "thresholdsGrid": [
+              { "operator": "==", "thresholdValue": "Critical", "representation": "4", "text": "{0}{1}" },
+              { "operator": "==", "thresholdValue": "Error",    "representation": "2", "text": "{0}{1}" },
+              { "operator": "Default",                          "representation": "success", "text": "{0}{1}" }
+            ]}}
+          ]
+        }
+      },
+      "customWidth": "100",
+      "name": "events-kql"
+    },
+
+    { "type": 1, "content": { "json": "## Alert Summary" }, "name": "alert-header" },
+
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AlertsManagementResources\n| where type == 'microsoft.alertsmanagement/alerts'\n| extend Severity = tostring(properties.essentials.severity)\n| extend State   = tostring(properties.essentials.alertState)\n| extend Target  = tostring(properties.essentials.targetResourceName)\n| extend FiredAt = tostring(properties.essentials.startDateTime)\n| project FiredAt, Severity, State, Target, AlertRule = name\n| order by FiredAt desc\n| limit 50",
+        "size": 0,
+        "title": "Recent Alert Firings",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 1,
+        "resourceType": "microsoft.resourcegraph/resources",
+        "visualization": "table"
+      },
+      "customWidth": "100",
+      "name": "alerts-kql"
+    }
+  ],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

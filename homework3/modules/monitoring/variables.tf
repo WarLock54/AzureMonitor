@@ -1,0 +1,9 @@
+variable "resource_group_name" { type = string }
+variable "location" { type = string }
+variable "cluster_name" { type = string }
+variable "aks_cluster_id" { type = string }
+variable "aks_cluster_name" { type = string }
+variable "node_resource_group" { type = string }
+variable "alert_email" { type = string }
+variable "azure_monitor_workspace_name" { type = string }
+variable "tags" { type = map(string) }

@@ -1,0 +1,188 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+
+    {
+      "type": 1,
+      "content": {
+        "json": "# PartsUnlimited – Performance & Health Workbook\nThis workbook provides insights into request trends, failures, response times, availability and exceptions.\n\n---"
+      },
+      "name": "title"
+    },
+
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "timerange",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "type": 4,
+            "value": { "durationMs": 86400000 },
+            "typeSettings": {
+              "selectableValues": [
+                { "durationMs": 3600000  },
+                { "durationMs": 14400000 },
+                { "durationMs": 43200000 },
+                { "durationMs": 86400000 },
+                { "durationMs": 259200000 },
+                { "durationMs": 604800000 }
+              ]
+            },
+            "label": "Time Range"
+          }
+        ]
+      },
+      "name": "parameters"
+    },
+
+    {
+      "type": 1,
+      "content": { "json": "## 📈 Request Volume & Failure Rate" },
+      "name": "section1"
+    },
+
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "requests\n| summarize TotalRequests=count(), FailedRequests=countif(success==false) by bin(timestamp, 1h)\n| extend FailureRate = round(100.0 * FailedRequests / TotalRequests, 2)\n| order by timestamp asc",
+        "size": 0,
+        "title": "Request Volume & Failure Rate (hourly)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "crossComponentResources": ["${ai_id}"],
+        "visualization": "linechart",
+        "chartSettings": {
+          "yAxis": ["TotalRequests", "FailedRequests"],
+          "seriesLabelSettings": [
+            { "seriesName": "TotalRequests", "color": "blue" },
+            { "seriesName": "FailedRequests", "color": "red" }
+          ]
+        }
+      },
+      "name": "chart-requests"
+    },
+
+    {
+      "type": 1,
+      "content": { "json": "## ⏱ Response Time Percentiles" },
+      "name": "section2"
+    },
+
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "requests\n| summarize p50=percentile(duration,50), p90=percentile(duration,90), p99=percentile(duration,99) by bin(timestamp, 1h)\n| order by timestamp asc",
+        "size": 0,
+        "title": "Response Time Percentiles (ms)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "crossComponentResources": ["${ai_id}"],
+        "visualization": "linechart"
+      },
+      "name": "chart-responsetime"
+    },
+
+    {
+      "type": 1,
+      "content": { "json": "## 🌐 Availability Results" },
+      "name": "section3"
+    },
+
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "availabilityResults\n| summarize Passed=countif(success==1), Failed=countif(success==0) by location, bin(timestamp, 1h)\n| extend AvailPct = round(100.0 * Passed / (Passed+Failed), 2)\n| order by timestamp asc",
+        "size": 0,
+        "title": "Availability by Location",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "crossComponentResources": ["${ai_id}"],
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            { "columnMatch": "AvailPct", "formatter": 18, "numberFormat": { "unit": 1 } }
+          ]
+        }
+      },
+      "name": "chart-availability"
+    },
+
+    {
+      "type": 1,
+      "content": { "json": "## 🔥 Top Exceptions" },
+      "name": "section4"
+    },
+
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "exceptions\n| summarize Count=count() by type, outerMessage\n| order by Count desc\n| take 15",
+        "size": 1,
+        "title": "Top 15 Exceptions",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "crossComponentResources": ["${ai_id}"],
+        "visualization": "table"
+      },
+      "name": "chart-exceptions"
+    },
+
+    {
+      "type": 1,
+      "content": { "json": "## 🖥 Server Dependencies" },
+      "name": "section5"
+    },
+
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "dependencies\n| summarize AvgDuration=avg(duration), CallCount=count(), FailCount=countif(success==false) by name, type\n| order by AvgDuration desc\n| take 20",
+        "size": 1,
+        "title": "Slowest Dependencies",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "crossComponentResources": ["${ai_id}"],
+        "visualization": "table"
+      },
+      "name": "chart-dependencies"
+    },
+
+    {
+      "type": 1,
+      "content": { "json": "## 📊 Server-side Metrics (Log Analytics)" },
+      "name": "section6"
+    },
+
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Perf\n| where ObjectName == 'Processor' and CounterName == '% Processor Time'\n| summarize AvgCPU=avg(CounterValue) by bin(TimeGenerated, 5m)\n| order by TimeGenerated asc",
+        "size": 0,
+        "title": "CPU Usage (Log Analytics)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": ["${law_id}"],
+        "visualization": "linechart"
+      },
+      "name": "chart-cpu"
+    }
+
+  ],
+  "styleSettings": {},
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

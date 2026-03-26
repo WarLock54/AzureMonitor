@@ -1,0 +1,256 @@
+{
+  "lenses": {
+    "0": {
+      "order": 0,
+      "parts": {
+
+        "0": {
+          "position": { "x": 0, "y": 0, "colSpan": 6, "rowSpan": 4 },
+          "metadata": {
+            "inputs": [
+              {
+                "name": "options",
+                "value": {
+                  "chart": {
+                    "metrics": [
+                      {
+                        "resourceMetadata": { "id": "${webapp_id}" },
+                        "name": "Requests",
+                        "aggregationType": 1,
+                        "namespace": "Microsoft.Web/sites",
+                        "metricVisualization": { "displayName": "Requests" }
+                      },
+                      {
+                        "resourceMetadata": { "id": "${webapp_id}" },
+                        "name": "Http5xx",
+                        "aggregationType": 1,
+                        "namespace": "Microsoft.Web/sites",
+                        "metricVisualization": { "displayName": "HTTP 5xx Errors" }
+                      }
+                    ],
+                    "title": "Web App – Requests & 5xx Errors",
+                    "titleKind": 1,
+                    "visualization": {
+                      "chartType": 2,
+                      "legendVisualization": { "isVisible": true, "position": 2 },
+                      "axisVisualization": {
+                        "x": { "isVisible": true, "axisType": 2 },
+                        "y": { "isVisible": true, "axisType": 1 }
+                      }
+                    },
+                    "timespan": {
+                      "relative": { "duration": 86400000 },
+                      "showUTCTime": false,
+                      "grain": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "type": "Extension/HubsExtension/PartType/MonitorChartPart"
+          }
+        },
+
+        "1": {
+          "position": { "x": 6, "y": 0, "colSpan": 6, "rowSpan": 4 },
+          "metadata": {
+            "inputs": [
+              {
+                "name": "options",
+                "value": {
+                  "chart": {
+                    "metrics": [
+                      {
+                        "resourceMetadata": { "id": "${webapp_id}" },
+                        "name": "HttpResponseTime",
+                        "aggregationType": 4,
+                        "namespace": "Microsoft.Web/sites",
+                        "metricVisualization": { "displayName": "Avg Response Time (s)" }
+                      }
+                    ],
+                    "title": "Web App – Average Response Time",
+                    "titleKind": 1,
+                    "visualization": {
+                      "chartType": 2,
+                      "legendVisualization": { "isVisible": true, "position": 2 },
+                      "axisVisualization": {
+                        "x": { "isVisible": true, "axisType": 2 },
+                        "y": { "isVisible": true, "axisType": 1 }
+                      }
+                    },
+                    "timespan": {
+                      "relative": { "duration": 86400000 },
+                      "showUTCTime": false,
+                      "grain": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "type": "Extension/HubsExtension/PartType/MonitorChartPart"
+          }
+        },
+
+        "2": {
+          "position": { "x": 0, "y": 4, "colSpan": 6, "rowSpan": 4 },
+          "metadata": {
+            "inputs": [
+              {
+                "name": "options",
+                "value": {
+                  "chart": {
+                    "metrics": [
+                      {
+                        "resourceMetadata": { "id": "${service_plan_id}" },
+                        "name": "CpuPercentage",
+                        "aggregationType": 4,
+                        "namespace": "Microsoft.Web/serverfarms",
+                        "metricVisualization": { "displayName": "CPU %" }
+                      },
+                      {
+                        "resourceMetadata": { "id": "${service_plan_id}" },
+                        "name": "MemoryPercentage",
+                        "aggregationType": 4,
+                        "namespace": "Microsoft.Web/serverfarms",
+                        "metricVisualization": { "displayName": "Memory %" }
+                      }
+                    ],
+                    "title": "Service Plan – CPU & Memory Usage",
+                    "titleKind": 1,
+                    "visualization": {
+                      "chartType": 2,
+                      "legendVisualization": { "isVisible": true, "position": 2 },
+                      "axisVisualization": {
+                        "x": { "isVisible": true, "axisType": 2 },
+                        "y": { "isVisible": true, "axisType": 1 }
+                      }
+                    },
+                    "timespan": {
+                      "relative": { "duration": 86400000 },
+                      "showUTCTime": false,
+                      "grain": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "type": "Extension/HubsExtension/PartType/MonitorChartPart"
+          }
+        },
+
+        "3": {
+          "position": { "x": 6, "y": 4, "colSpan": 6, "rowSpan": 4 },
+          "metadata": {
+            "inputs": [
+              {
+                "name": "options",
+                "value": {
+                  "chart": {
+                    "metrics": [
+                      {
+                        "resourceMetadata": { "id": "${ai_id}" },
+                        "name": "availabilityResults/availabilityPercentage",
+                        "aggregationType": 4,
+                        "namespace": "Microsoft.Insights/components",
+                        "metricVisualization": { "displayName": "Availability %" }
+                      }
+                    ],
+                    "title": "Application Insights – Availability",
+                    "titleKind": 1,
+                    "visualization": {
+                      "chartType": 2,
+                      "legendVisualization": { "isVisible": true, "position": 2 },
+                      "axisVisualization": {
+                        "x": { "isVisible": true, "axisType": 2 },
+                        "y": { "isVisible": true, "axisType": 1 }
+                      }
+                    },
+                    "timespan": {
+                      "relative": { "duration": 86400000 },
+                      "showUTCTime": false,
+                      "grain": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "type": "Extension/HubsExtension/PartType/MonitorChartPart"
+          }
+        },
+
+        "4": {
+          "position": { "x": 0, "y": 8, "colSpan": 12, "rowSpan": 4 },
+          "metadata": {
+            "inputs": [
+              { "name": "resourceTypeMode", "isOptional": true },
+              { "name": "ComponentId", "isOptional": true },
+              {
+                "name": "Scope",
+                "value": {
+                  "resourceIds": ["${law_id}"]
+                },
+                "isOptional": true
+              },
+              {
+                "name": "Partsubject",
+                "value": "",
+                "isOptional": true
+              },
+              {
+                "name": "Query",
+                "value": "requests\n| where timestamp > ago(24h)\n| summarize TotalRequests=count(), FailedRequests=countif(success==false), AvgDuration=avg(duration) by bin(timestamp, 1h)\n| order by timestamp asc",
+                "isOptional": true
+              },
+              { "name": "ControlType", "value": "FrameControlChart", "isOptional": true },
+              { "name": "SpecificChart", "value": "StackedColumn", "isOptional": true },
+              { "name": "TimeRange", "isOptional": true },
+              { "name": "Version", "value": "1.0", "isOptional": true }
+            ],
+            "type": "Extension/Microsoft_OperationManagement_UI/PartType/LogsDashboardPart",
+            "asset": {
+              "idInputName": "ComponentId",
+              "type": "LogAnalytics"
+            }
+          }
+        },
+
+        "5": {
+          "position": { "x": 0, "y": 12, "colSpan": 12, "rowSpan": 4 },
+          "metadata": {
+            "inputs": [
+              {
+                "name": "Scope",
+                "value": { "resourceIds": ["${law_id}"] },
+                "isOptional": true
+              },
+              {
+                "name": "Query",
+                "value": "exceptions\n| where timestamp > ago(24h)\n| summarize ExceptionCount=count() by type, outerMessage\n| order by ExceptionCount desc\n| take 20",
+                "isOptional": true
+              },
+              { "name": "ControlType", "value": "FrameControlChart", "isOptional": true },
+              { "name": "SpecificChart", "value": "Table", "isOptional": true },
+              { "name": "Version", "value": "1.0", "isOptional": true }
+            ],
+            "type": "Extension/Microsoft_OperationManagement_UI/PartType/LogsDashboardPart",
+            "asset": {
+              "idInputName": "ComponentId",
+              "type": "LogAnalytics"
+            }
+          }
+        }
+
+      }
+    }
+  },
+  "metadata": {
+    "model": {
+      "timeRange": {
+        "value": { "relative": { "duration": 24, "timeUnit": 1 } },
+        "type": "MsPortalFx.Composition.Configuration.ValueTypes.TimeRange"
+      },
+      "filterLocale": { "value": "en-us" },
+      "filters": { "value": { "MsPortalFx_TimeRange": { "model": { "format": "local", "granularity": "auto", "relative": "24h" }, "displayCache": { "name": "Local Time", "value": "Past 24 hours" }, "filteredPartIds": [] } } }
+    }
+  }
+}
